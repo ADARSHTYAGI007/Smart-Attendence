@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Timetable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h3 class="mb-0">Timetable</h3>
+    <p class="text-muted mb-0">
+      {% if my_class %}Class timetable for {{ my_class }}{% else %}Semester timetables{% endif %}
+    </p>
+  </div>
+  {% if current_user.role == 'admin' %}
+    <a class="btn btn-primary" href="{{ url_for('timetable.manage') }}">Upload or replace</a>
+  {% endif %}
+</div>
+
+{% if not files %}
+  <div class="alert alert-info">
+    {% if my_class %}The timetable for {{ my_class }} has not been uploaded yet.{% else %}No timetable has been uploaded yet.{% endif %}
+  </div>
+{% else %}
+  {% if files|length > 1 %}
+    <div class="tt-pills">
+      {% for f in files %}
+        <a class="tt-pill {{ 'active' if f.file_id == selected.file_id }}"
+           href="{{ url_for('timetable.view', id=f.file_id) }}">{{ f.branch }} &bull; Sem {{ f.semester }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+    <div>
+      <strong>{{ selected.title or (selected.branch ~ ', Semester ' ~ selected.semester) }}</strong>
+      <span class="text-muted">&bull; uploaded {{ uploaded }}</span>
+    </div>
+    <div>
+      <a class="btn btn-sm btn-outline-primary" target="_blank"
+         href="{{ url_for('timetable.serve_file', file_id=selected.file_id) }}">Open in new tab</a>
+      <a class="btn btn-sm btn-outline-secondary"
+         href="{{ url_for('timetable.serve_file', file_id=selected.file_id, download=1) }}">Download</a>
+    </div>
+  </div>
+
+  <div class="tt-viewer">
+    {% if selected.mimetype == 'application/pdf' %}
+      <iframe src="{{ url_for('timetable.serve_file', file_id=selected.file_id) }}" title="Timetable"></iframe>
+      <p class="text-muted small mt-2 mb-0">If the PDF does not show on your phone, use Open in new tab.</p>
+    {% else %}
+      <a href="{{ url_for('timetable.serve_file', file_id=selected.file_id) }}" target="_blank">
+        <img src="{{ url_for('timetable.serve_file', file_id=selected.file_id) }}" alt="Timetable">
+      </a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}
