@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Attendance History{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Attendance History</h3>
+  <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<form method="GET" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <select name="subject_id" class="form-select" onchange="this.form.submit()">
+      <option value="">All subjects</option>
+      {% for s in subjects %}
+        <option value="{{ s.subject_id }}" {% if selected == s.subject_id %}selected{% endif %}>{{ s.subject_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+
+<table class="table table-striped bg-white">
+  <thead><tr><th>Date & time</th><th>Subject</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in records %}
+    <tr>
+      <td>{{ r.when }}</td>
+      <td>{{ r.subject }}</td>
+      <td><span class="badge bg-{{ 'success' if r.status == 'Present' else 'danger' }}">{{ r.status }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3" class="text-center text-muted">No records yet</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

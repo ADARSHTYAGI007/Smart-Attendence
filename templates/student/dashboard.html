@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+{% if not student %}
+  <div class="alert alert-warning">Your student profile is not set up yet. Please contact the admin.</div>
+{% else %}
+<div class="d-flex justify-content-between align-items-center">
+  <div>
+    <h3 class="mb-0">{{ student.name }}</h3>
+    <p class="text-muted">{{ student.roll_no }} • {{ student.branch }} • Semester {{ student.semester }}</p>
+  </div>
+  <a href="{{ url_for('student.history') }}" class="btn btn-outline-primary">View history</a>
+</div>
+
+{% set low = subjects | selectattr('color', 'in', ['warning', 'danger']) | list %}
+{% for s in low %}
+  <div class="alert alert-{{ s.color }}">
+    Your attendance in <strong>{{ s.subject_name }}</strong> is {{ s.pct }}% ({{ s.label }}).
+    Please attend more classes.
+  </div>
+{% endfor %}
+
+<div class="row mt-3 text-center">
+  <div class="col-md-3 mb-3"><div class="card p-3 border-{{ o_color }}">
+    <h2 class="text-{{ o_color }}">{{ overall if overall is not none else '-' }}{% if overall is not none %}%{% endif %}</h2>
+    Overall <span class="badge bg-{{ o_color }}">{{ o_label }}</span></div></div>
+  <div class="col-md-3 mb-3"><div class="card p-3"><h2>{{ total }}</h2>Total classes</div></div>
+  <div class="col-md-3 mb-3"><div class="card p-3"><h2 class="text-success">{{ present }}</h2>Present</div></div>
+  <div class="col-md-3 mb-3"><div class="card p-3"><h2 class="text-danger">{{ absent }}</h2>Absent</div></div>
+</div>
+
+<h5 class="mt-4">Subject-wise attendance</h5>
+<table class="table bg-white align-middle">
+  <thead><tr><th>Subject</th><th>Present</th><th>Absent</th><th>Total</th><th style="width:25%">Percentage</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for s in subjects %}
+    <tr>
+      <td>{{ s.subject_name }}</td>
+      <td>{{ s.present }}</td><td>{{ s.absent }}</td><td>{{ s.total }}</td>
+      <td>
+        {% if s.pct is not none %}
+          <div class="progress" style="height: 20px;">
+            <div class="progress-bar bg-{{ s.color }}" style="width: {{ s.pct }}%">{{ s.pct }}%</div>
+          </div>
+        {% else %}-{% endif %}
+      </td>
+      <td><span class="badge bg-{{ s.color }}">{{ s.label }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-center text-muted">No subjects yet</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
