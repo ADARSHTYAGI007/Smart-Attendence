@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Subjects{% endblock %}
+{% block content %}
+<h3>Subjects</h3>
+<form method="POST" class="card card-body mb-4">
+  <div class="row g-2">
+    <div class="col-md-3"><input name="subject_name" class="form-control" placeholder="Subject (DBMS)" required></div>
+    <div class="col-md-3">
+      <select name="teacher_id" class="form-select">
+        <option value="">-- Teacher --</option>
+        {% for t in teachers %}<option value="{{ t.teacher_id }}">{{ t.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><input name="branch" class="form-control" placeholder="Branch (CSE)" required></div>
+    <div class="col-md-2"><input type="number" name="semester" min="1" max="8" class="form-control" placeholder="Semester" required></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+  </div>
+</form>
+
+<table class="table table-striped bg-white">
+  <thead><tr><th>Subject</th><th>Teacher</th><th>Branch</th><th>Sem</th><th></th></tr></thead>
+  <tbody>
+  {% for s in subjects %}
+    <tr>
+      <td>{{ s.subject_name }}</td><td>{{ s.teacher_name or '-' }}</td>
+      <td>{{ s.branch }}</td><td>{{ s.semester }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('admin.delete_subject', subject_id=s.subject_id) }}"
+              onsubmit="return confirm('Delete this subject?')">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-center text-muted">No subjects yet</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

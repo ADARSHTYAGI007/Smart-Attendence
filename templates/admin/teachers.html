@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Teachers{% endblock %}
+{% block content %}
+<h3>Teachers</h3>
+<form method="POST" class="card card-body mb-4">
+  <div class="row g-2">
+    <div class="col-md-3"><input name="name" class="form-control" placeholder="Full name" required></div>
+    <div class="col-md-3"><input type="email" name="email" class="form-control" placeholder="Email" required></div>
+    <div class="col-md-3"><input type="password" name="password" class="form-control" placeholder="Password" required></div>
+    <div class="col-md-2"><input name="department" class="form-control" placeholder="Department"></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Add</button></div>
+  </div>
+</form>
+
+<table class="table table-striped bg-white">
+  <thead><tr><th>Name</th><th>Email</th><th>Department</th><th></th></tr></thead>
+  <tbody>
+  {% for t in teachers %}
+    <tr>
+      <td>{{ t.name }}</td><td>{{ t.email }}</td><td>{{ t.department }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('admin.delete_teacher', teacher_id=t.teacher_id) }}"
+              onsubmit="return confirm('Delete this teacher?')">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="text-center text-muted">No teachers yet</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
