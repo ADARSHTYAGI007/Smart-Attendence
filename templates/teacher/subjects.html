@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My subjects{% endblock %}
+{% block content %}
+<h3>My subjects</h3>
+<p class="text-muted">Students of the same branch and semester are enrolled automatically.</p>
+
+<form method="POST" class="card card-body mb-4">
+  <div class="row g-2">
+    <div class="col-md-5"><input name="subject_name" class="form-control" placeholder="Subject name (DBMS)" required></div>
+    <div class="col-md-3"><input name="branch" class="form-control" placeholder="Branch (CSE)" required></div>
+    <div class="col-md-2"><input type="number" name="semester" min="1" max="8" class="form-control" placeholder="Semester" required></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Add subject</button></div>
+  </div>
+</form>
+
+<table class="table table-striped bg-white align-middle">
+  <thead><tr><th>Subject</th><th>Branch</th><th>Sem</th><th>Students</th><th></th></tr></thead>
+  <tbody>
+  {% for s in subjects %}
+    <tr>
+      <td>{{ s.subject_name }}</td><td>{{ s.branch }}</td><td>{{ s.semester }}</td><td>{{ s.students }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('teacher.delete_my_subject', subject_id=s.subject_id) }}"
+              onsubmit="return confirm('Delete this subject? Its sessions and attendance will be deleted too.')">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-center text-muted">You have no subjects yet. Add one above.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

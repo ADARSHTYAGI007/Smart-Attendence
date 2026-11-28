@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Sessions{% endblock %}
+{% block content %}
+<h3>Sessions</h3>
+<p class="text-muted">Open a session to correct attendance manually.</p>
+
+<table class="table table-striped bg-white align-middle">
+  <thead><tr><th>Date and time</th><th>Subject</th><th>Present</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for s in sessions %}
+    <tr>
+      <td>{{ s.when }}</td>
+      <td>{{ s.subject_name }}</td>
+      <td>{{ s.present }} / {{ s.total }}</td>
+      <td>
+        {% if s.is_active %}<span class="badge bg-success">Active</span>
+        {% else %}<span class="badge bg-secondary">Ended</span>{% endif %}
+      </td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('teacher.edit_session', session_id=s.session_id) }}">Edit attendance</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-center text-muted">No sessions yet. Start one from the dashboard.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

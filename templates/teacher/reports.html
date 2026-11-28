@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h3>Reports</h3>
+
+<form method="GET" class="card card-body mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label">Subject</label>
+      <select name="subject_id" class="form-select" required>
+        <option value="">Select a subject</option>
+        {% for s in subjects %}
+          <option value="{{ s.subject_id }}" {% if subject_id == s.subject_id %}selected{% endif %}>
+            {{ s.subject_name }} ({{ s.branch }}, Sem {{ s.semester }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Month (optional)</label>
+      <input type="month" name="month" value="{{ month }}" class="form-control">
+    </div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Show report</button></div>
+  </div>
+</form>
+
+{% if rows is not none %}
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h5 class="mb-0">{{ subject.subject_name }}{% if month %} &bull; {{ month }}{% endif %}</h5>
+    <div>
+      <a class="btn btn-sm btn-success"
+         href="{{ url_for('teacher.download_report', subject_id=subject_id, month=month, fmt='xlsx') }}">Download Excel</a>
+      <a class="btn btn-sm btn-danger"
+         href="{{ url_for('teacher.download_report', subject_id=subject_id, month=month, fmt='pdf') }}">Download PDF</a>
+      <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">Print</button>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+  <table class="table table-striped bg-white align-middle">
+    <thead><tr><th>Roll No</th><th>Name</th><th>Present</th><th>Absent</th><th>Total</th><th>Percentage</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.roll_no }}</td><td>{{ r.name }}</td>
+        <td>{{ r.present }}</td><td>{{ r.absent }}</td><td>{{ r.total }}</td>
+        <td>{% if r.pct is not none %}{{ r.pct }}%{% else %}-{% endif %}</td>
+        <td><span class="badge bg-{{ r.color }}">{{ r.label }}</span></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="text-center text-muted">No students enrolled in this subject.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="text-muted small">Only ended sessions are counted.</p>
+{% endif %}
+{% endblock %}
